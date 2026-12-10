@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remidi Sumatif Akhir Semester Ganjil — Bahasa Jawa Kelas VIII - SMP Kuncup Melati</title>
+  <!-- Memuat Tailwind CSS via CDN untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              600: '#e11d48',
+              700: '#be123c',
+              800: '#9f1239',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .nav-pill {
+      transition: all 0.15s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen antialiased selection:bg-rose-200 selection:text-rose-900">
+  <!-- Modal Konfirmasi / Pemberitahuan / Login Admin -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-2">Konfirmasi</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
+      <div id="modalExtraContent" class="hidden mb-5"></div>
+      <div id="modalActions" class="flex justify-end gap-3">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-700 text-white font-semibold text-sm hover:bg-rose-800 transition shadow-sm cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Identitas Sekolah & Informasi Ujian -->
+  <header class="bg-white border-b border-slate-200 shadow-xs sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Identitas Sekolah & Mata Pelajaran -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-rose-700 text-white flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm">
+            KM
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                SMP Kuncup Melati
+              </span>
+              <span class="text-xs font-medium text-slate-500">
+                Tahun Pawulangan 2026/2027
+              </span>
+              <span id="fullscreenStatusBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Layar Penuh Aktif
+              </span>
+            </div>
+            <h1 class="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5">
+              Remidi Sumatif Akhir Semester Ganjil — Bahasa Jawa Kelas VIII (Wolu)
+            </h1>
+          </div>
+        </div>
+
+        <!-- Menu Waktu Kanan Atas (Hitung Mundur 60 Menit), Fullscreen, Admin & Acak Ulang -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-xs">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 3"></path>
+            </svg>
+            <span>Waktu:</span>
+            <span id="timerDisplay" class="font-mono text-amber-300">60:00</span>
+          </div>
+
+          <button
+            id="enterFullscreenBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+            title="Masuk kembali ke mode layar penuh"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span>Layar Penuh</span>
+          </button>
+
+          <button
+            id="adminMenuBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer"
+            title="Buka panel rekap nilai untuk guru/admin"
+          >
+            <svg class="w-4 h-4 text-rose-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Menu Admin</span>
+          </button>
+
+          <button
+            id="reshuffleBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+            title="Acak ulang seluruh 50 soal dan mulai sesi baru"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Acak Ulang (Sesi Baru)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris Identitas Siswa Aktif & Statistik Ringkas -->
+      <div id="activeExamBar" class="hidden mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
+        <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70 truncate">
+          Peserta: <strong id="headerStudentName" class="text-slate-900">-</strong>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70 truncate">
+          Absen / Kelas: <strong id="headerStudentClass" class="text-slate-900">-</strong>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-600 flex items-center justify-between sm:justify-start gap-3 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+          <span>Terjawab: <strong id="answeredCount" class="text-emerald-700">0</strong>/50</span>
+          <span class="text-slate-300">|</span>
+          <span>Ragu: <strong id="doubtCount" class="text-amber-600">0</strong></span>
+        </div>
+        <div class="flex justify-end">
+          <button
+            id="finishTopBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 active:bg-rose-900 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Selesai &amp; Lihat Nilai</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Gerbang Awal: Input Identitas Siswa (Minimal 2 Kata) & Aturan Layar Penuh / Anti Pindah Tab -->
+    <section id="startGateSection" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full mb-2">
+          Persiapan Ujian Remidi
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Identitas Peserta &amp; Ketentuan Remidi Sumatif Akhir Semester Ganjil
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Lengkapi identitas Anda terlebih dahulu. Urutan 50 soal dan opsi jawaban diacak otomatis setiap kali aplikasi dibuka.
+        </p>
+      </div>
+
+      <!-- Kotak Peringatan Anti-Pindah Tab & Mode Layar Penuh -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 sm:p-5 space-y-2 text-xs sm:text-sm text-amber-950">
+        <div class="font-bold flex items-center gap-2 text-amber-900">
+          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+          </svg>
+          <span>Ketentuan Ketat Selama Ujian Berlangsung:</span>
+        </div>
+        <ul class="list-disc pl-5 space-y-1 text-amber-900/95">
+          <li>Nama lengkap siswa wajib diisi <strong>minimal 2 kata</strong>; jika hanya 1 kata maka ujian tidak dapat diakses.</li>
+          <li>Ujian berjalan dalam mode <strong>layar penuh (fullscreen)</strong> selama <strong>60 menit</strong> terhitung mundur di menu waktu kanan atas.</li>
+          <li><strong>Membuka tab lain, berpindah aplikasi, atau keluar dari layar aktif 1 kali saja</strong> selama ujian berlangsung akan membuat aplikasi <strong>langsung keluar dari sesi ujian</strong> dan otomatis menampilkan nilai Anda.</li>
+          <li>Hasil ujian otomatis masuk ke dalam daftar rekap di <strong>Menu Admin</strong>.</li>
+        </ul>
+      </div>
+
+      <form id="studentIdentityForm" class="space-y-4">
+        <div>
+          <label for="studentName" class="block text-sm font-bold text-slate-800 mb-1.5">
+            Nama Lengkap Siswa <span class="text-rose-600">* (Minimal 2 Kata)</span>
+          </label>
+          <input
+            id="studentName"
+            type="text"
+            required
+            placeholder="Contoh: Budi Santoso (minimal 2 kata)"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600 transition"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="studentNumber" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nomor Absen (Opsional)
+            </label>
+            <input
+              id="studentNumber"
+              type="text"
+              placeholder="Contoh: 14"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600 transition"
+            />
+          </div>
+          <div>
+            <label for="studentClass" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Kelas (Opsional)
+            </label>
+            <input
+              id="studentClass"
+              type="text"
+              placeholder="Contoh: VIII A"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600 transition"
+            />
+          </div>
+        </div>
+
+        <p id="identityErrorMsg" class="hidden text-xs sm:text-sm font-semibold text-red-600"></p>
+
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <span class="text-xs text-slate-500">
+            Sesi acak ke-<strong id="gateSessionCounter">1</strong> • 50 Soal Pilihan Ganda • Durasi 60 Menit
+          </span>
+          <button
+            id="startExamBtn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rose-700 hover:bg-rose-800 active:bg-rose-900 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
+          >
+            <span>Mulai Ujian (Layar Penuh)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Banner Info Acak Otomatis -->
+    <div id="shuffleBanner" class="hidden mb-5 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-2xl flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+        <span>
+          Urutan <strong>50 soal</strong> diacak otomatis setiap membuka aplikasi (sesi ke-<strong id="sessionCounter">1</strong>). Jangan membuka tab lain agar tidak keluar otomatis.
+        </span>
+      </div>
+      <span id="shuffleTimestamp" class="text-rose-700/80 font-medium shrink-0"></span>
+    </div>
+
+    <!-- Mode Pengerjaan Kuis -->
+    <div id="quizWorkspace" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Kiri: Kartu Soal Aktif -->
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="questionNumberBadge" class="px-3 py-1 rounded-xl bg-rose-700 text-white text-sm font-bold">
+              Soal 1 dari 50
+            </span>
+            <span id="originalRefBadge" class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+              Bank Soal #1
+            </span>
+          </div>
+
+          <button
+            id="toggleDoubtBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+            </svg>
+            <span id="doubtBtnLabel">Tandai Ragu-ragu</span>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- Kotak Stimulus / Teks Bacaan -->
+          <div id="stimulusBox" class="hidden rounded-2xl bg-slate-50 border-l-4 border-rose-600 p-4 sm:p-5 text-slate-700 text-sm sm:text-base leading-relaxed">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">
+              Pethikan Crita / Pratelan
+            </div>
+            <div id="stimulusContent" class="whitespace-pre-line"></div>
+          </div>
+
+          <!-- Teks Pertanyaan -->
+          <div>
+            <h2 id="questionText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></h2>
+          </div>
+
+          <!-- Pilihan Ganda A, B, C, D -->
+          <div id="optionsContainer" class="space-y-3"></div>
+
+          <!-- Tombol Navigasi Bawah Kartu Soal -->
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="prevBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-sm font-semibold transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <button
+              id="clearAnswerBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+            >
+              Hapus Pilihan
+            </button>
+
+            <button
+              id="nextBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-40 disabled:pointer-events-none text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              <span>Berikutnya</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Panel Nomor Soal 1-50 -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-xs border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900">Panel Nomor Soal (1–50)</h3>
+          <span class="text-xs text-slate-500">Klik nomor untuk lompat</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-rose-700 inline-block"></span>
+            <span>Soal Aktif</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block"></span>
+            <span>Sudah Dijawab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-amber-400 inline-block"></span>
+            <span>Ragu-ragu</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-md bg-white border border-slate-300 inline-block"></span>
+            <span>Belum Dijawab</span>
+          </div>
+        </div>
+
+        <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2"></div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <button
+            id="finishSideBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+          >
+            Selesai &amp; Lihat Nilai
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mode Evaluasi & Hasil Akhir -->
+    <section id="resultSection" class="hidden space-y-6">
+      <div id="violationAlertBanner" class="hidden rounded-2xl bg-red-50 border-2 border-red-300 p-4 sm:p-5 text-red-900">
+        <div class="flex items-start gap-3">
+          <svg class="w-6 h-6 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+          </svg>
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base text-red-950">
+              Keluar otomatis karena membuka tab lain / keluar layar
+            </h3>
+            <p id="violationReasonDetail" class="text-xs sm:text-sm text-red-800 mt-0.5">
+              Sistem mendeteksi Anda membuka tab lain atau meninggalkan layar ujian sebanyak 1 kali. Aplikasi langsung keluar dari sesi ujian dan menampilkan nilai Anda.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Nilai -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-slate-200">
+          <div>
+            <span id="resultStatusPill" class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">
+              Selesai Normal
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Hasil Remidi Sumatif Akhir Semester Ganjil</h2>
+            <p id="studentSummaryText" class="text-sm text-slate-600 mt-1">
+              Peserta: <strong id="summaryName">Siswa</strong> • Absen/Kelas: <strong id="summaryClass">-</strong> • Durasi Pengerjaan: <strong id="summaryDuration">00:00</strong>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button
+              id="newSessionFromResultBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+            >
+              Sesi Baru (Acak Ulang)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-center">
+            <div class="text-xs font-semibold text-rose-700 uppercase">Skor Akhir</div>
+            <div id="finalScoreDisplay" class="text-3xl sm:text-4xl font-extrabold text-rose-800 mt-1">0</div>
+            <div class="text-xs text-rose-600 mt-0.5">Skala 0 – 100</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center">
+            <div class="text-xs font-semibold text-emerald-700 uppercase">Jawaban Benar</div>
+            <div id="correctCountDisplay" class="text-3xl sm:text-4xl font-extrabold text-emerald-700 mt-1">0</div>
+            <div class="text-xs text-emerald-600 mt-0.5">dari 50 soal</div>
+          </div>
+          <div class="rounded-2xl bg-red-50 border border-red-200 p-4 text-center">
+            <div class="text-xs font-semibold text-red-700 uppercase">Jawaban Salah</div>
+            <div id="wrongCountDisplay" class="text-3xl sm:text-4xl font-extrabold text-red-700 mt-1">0</div>
+            <div class="text-xs text-red-600 mt-0.5">dari 50 soal</div>
+          </div>
+          <div class="rounded-2xl bg-slate-100 border border-slate-200 p-4 text-center">
+            <div class="text-xs font-semibold text-slate-600 uppercase">Tidak Dijawab</div>
+            <div id="unansweredCountDisplay" class="text-3xl sm:text-4xl font-extrabold text-slate-700 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">dari 50 soal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pembahasan & Kunci Jawaban Per Soal -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Pembahasan &amp; Kunci Jawaban</h3>
+            <p class="text-sm text-slate-500">Menampilkan urutan nomor soal pada sesi ini beserta jawaban Anda dan kunci jawaban yang benar.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" data-filter="all" class="filter-review-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">
+              Semua (50)
+            </button>
+            <button type="button" data-filter="wrong" class="filter-review-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+              Salah / Kosong
+            </button>
+            <button type="button" data-filter="correct" class="filter-review-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+              Benar
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- Mode Menu Admin (Terlindungi PIN Guru) -->
+    <section id="adminSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full mb-2">
+              Panel Guru / Admin
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">
+              Daftar Nama Siswa &amp; Hasil Remidi Sumatif Akhir Semester Ganjil
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Data tersimpan otomatis setelah siswa menyelesaikan ujian atau keluar otomatis. PIN default guru: <strong class="text-slate-700">1234</strong>.
+            </p>
+            <p id="adminSyncStatusText" class="text-xs font-semibold text-indigo-700 mt-1">
+              Status penyimpanan: Siap digunakan
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="refreshAdminBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Segarkan Data</span>
+            </button>
+            <button
+              id="exportCsvBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Ekspor CSV</span>
+            </button>
+            <button
+              id="clearRecordsBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Hapus Riwayat</span>
+            </button>
+            <button
+              id="closeAdminBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              Kembali
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistik Ringkas Admin -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Total Peserta</div>
+            <div id="adminTotalStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-center">
+            <div class="text-xs font-semibold text-indigo-700 uppercase">Rata-rata Skor</div>
+            <div id="adminAvgScore" class="text-2xl sm:text-3xl font-extrabold text-indigo-800 mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center">
+            <div class="text-xs font-semibold text-emerald-700 uppercase">Selesai Normal</div>
+            <div id="adminNormalCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-red-50 border border-red-200 p-4 text-center">
+            <div class="text-xs font-semibold text-red-700 uppercase">Keluar Pindah Tab</div>
+            <div id="adminViolationCount" class="text-2xl sm:text-3xl font-extrabold text-red-800 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Tabel Daftar Siswa & Hasil -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-700 font-bold">
+              <tr>
+                <th class="px-4 py-3">No</th>
+                <th class="px-4 py-3">Nama Siswa</th>
+                <th class="px-4 py-3">Absen / Kelas</th>
+                <th class="px-4 py-3">Skor (0–100)</th>
+                <th class="px-4 py-3">Benar</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Waktu Selesai</th>
+              </tr>
+            </thead>
+            <tbody id="adminRecordsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Bank data lengkap 50 butir soal Pilihan Ganda Bahasa Jawa Kelas VIII SMP Kuncup Melati.
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        stimulus: "",
+        question: "Crita rakyat sing dianggep bener-bener kedadean lan ana gegayutane karo dumadine sawijining panggonan utawa paraga diarani...",
+        options: { A: "Fabel", B: "Legendha", C: "Mitos", D: "Crita cekak" },
+        answer: "B",
+        explanation: "Legendha yaiku crita prosa rakyat sing dianggep bener-bener tau kedadean lan gegayutan karo asal-usul panggonan utawa tokoh."
+      },
+      {
+        id: 2,
+        stimulus: "",
+        question: "Ing struktur crita rakyat, perangan wiwitan sing nepungake paraga, swasana, lan panggonan diarani...",
+        options: { A: "Resolusi", B: "Komplikasi", C: "Orientasi", D: "Koda" },
+        answer: "C",
+        explanation: "Orientasi minangka perangan pambuka crita sing ngenalake paraga, latar papan, wektu, lan swasana."
+      },
+      {
+        id: 3,
+        stimulus: "",
+        question: "Paraga ing crita legendha sing nduweni watak ala lan kerep gawe rekasa marang paraga liya diarani paraga...",
+        options: { A: "Protagonis", B: "Antagonis", C: "Tritagonis", D: "Pembantu" },
+        answer: "B",
+        explanation: "Paraga antagonis nduweni watak ala/cengkah lan dadi sumber konflik tumrap paraga utama (protagonis)."
+      },
+      {
+        id: 4,
+        stimulus: "",
+        question: "Unsur intrinsik crita sing nuduhake papan kahanan, wektu, lan swasana kedadean crita yaiku...",
+        options: { A: "Alur", B: "Latar", C: "Watak", D: "Amanat" },
+        answer: "B",
+        explanation: "Latar (setting) nyakup papan panggonan, wektu, lan swasana kedadeane prastawa ing crita."
+      },
+      {
+        id: 5,
+        stimulus: "",
+        question: "Pesen utawa piwulang luhur sing pengin diaturake dening pangarang marang pambaca liwat crita diarani...",
+        options: { A: "Tema", B: "Amanat", C: "Sudut pandang", D: "Alur" },
+        answer: "B",
+        explanation: "Amanat yaiku piwulang utawa pesen moral kang diaturake pangarang lumantar crita."
+      },
+      {
+        id: 6,
+        stimulus: "",
+        question: "Crita legendha Rawa Pening ing Kabupaten Semarang nyritakake dumadine rawa amarga paukuman marang bocah sing aran...",
+        options: { A: "Baru Klinting", B: "Joko Tingkir", C: "Ki Ageng Pandanaran", D: "Raden Patah" },
+        answer: "A",
+        explanation: "Legendha Rawa Pening nyritakake bocah bajang aran Baru Klinting sing nancepake sada lanang banjur metu banyu dadi rawa."
+      },
+      {
+        id: 7,
+        stimulus: "",
+        question: "Basa sing digunakake nalika nyritakake marang wong sing luwih tuwa utawa kinurmatan becike nggunakake basa...",
+        options: { A: "Ngoko Lugu", B: "Ngoko Alus", C: "Krama Lugu", D: "Krama Alus" },
+        answer: "D",
+        explanation: "Nalika guneman utawa nyritakake marang wong sing luwih tuwa utawa kinurmatan becike nganggo Krama Alus."
+      },
+      {
+        id: 8,
+        stimulus: "",
+        question: "Rerangkene kedadean utawa lumpatan-lumpatan prastawa sing ana ing sajroning crita wiwit purwa nganti pungkasan diarani...",
+        options: { A: "Alur (plot)", B: "Tema", C: "Latar waktu", D: "Karakterisasi Alur" },
+        answer: "A",
+        explanation: "Alur (plot) yaiku urut-urutaning prastawa wiwit wiwitan nganti pungkasan crita."
+      },
+      {
+        id: 9,
+        stimulus: "",
+        question: "Prastawa wiwit anane dredah, masalah, utawa prakara sing diadhepi dening para paraga ing crita legendha diarani perangan...",
+        options: { A: "Orientasi", B: "Komplikasi", C: "Resolusi", D: "Koda" },
+        answer: "B",
+        explanation: "Komplikasi minangka tahapan wiwit thukule prakara utawa konflik ing sajroning crita."
+      },
+      {
+        id: 10,
+        stimulus: "Gatekna pethikan crita:\n\"Amarga srakah lan ora gelem ngajeni marang sing duwe lemah, pungkasaning desa kasebut kèrem dadi telaga.\"",
+        question: "Pethikan kasebut nuduhake unsur intrinsik arupa...",
+        options: { A: "Tema", B: "Latar panggonan", C: "Amanat", D: "Watak paraga" },
+        answer: "C",
+        explanation: "Pethikan kasebut ngemot piwulang supaya ora srakah lan tansah ngajeni wong liya, sing kalebu amanat."
+      },
+      {
+        id: 11,
+        stimulus: "",
+        question: "Beda crita legendha karo crita dongeng yaiku...",
+        options: {
+          A: "Legendha dianggep tau kedadean nyata dening masyarakat, dene dongeng mung khayalan.",
+          B: "Legendha ora ana unsur pamulangan, dene dongeng kebak pitutur.",
+          C: "Legendha mesthi nganggo basa krama, dene dongeng nganggo basa ngoko.",
+          D: "Legendha mung kanggo bocah-bocah cilik."
+        },
+        answer: "A",
+        explanation: "Legendha dipercaya masyarakat minangka prastawa sing tau kedadean nyata, dene dongeng mung crita khayalan/panglipur."
+      },
+      {
+        id: 12,
+        stimulus: "",
+        question: "Ing legendha Gunung Tangkuban Perahu, paraga Sangkuriang diukum dening ibune merga tumindak...",
+        options: {
+          A: "Srakah marang banda",
+          B: "Meguru marang ilmu ireng",
+          C: "Nglamar lan mrangguli ibune dhewe amarga ora kenal",
+          D: "Ora gelem mbantu pagawean desa"
+        },
+        answer: "C",
+        explanation: "Sangkuriang ora mangerteni yen Dayang Sumbi iku ibune dhewe banjur nglamar dheweke."
+      },
+      {
+        id: 13,
+        stimulus: "",
+        question: "Kepiye wujud owah-owahan alur (plot) menawa crita diwiwiti saka pungkasaning prastawa banjur toleh menyang masa lalu?",
+        options: { A: "Alur maju", B: "Alur mundur", C: "Alur campuran", D: "Alur konvensional" },
+        answer: "B",
+        explanation: "Crita sing diwiwiti saka pungkasan banjur nggambarake kedadean kepungkur diarani alur mundur (sorot balik)."
+      },
+      {
+        id: 14,
+        stimulus: "",
+        question: "Apa tegese istilah \"lokal genius\" sing lumrahe kinandhut ing crita-crita legendha nuswantara?",
+        options: {
+          A: "Kawruh modern sing asale saka manca negara",
+          B: "Kabisan lan kearifan lokal masyarakat kanggo mulangake nilai kautaman liwat crita",
+          C: "Tata carane nulis aksara jawa kuno",
+          D: "Jeneng ilmuwan sing nemokake crita rakyat"
+        },
+        answer: "B",
+        explanation: "Lokal genius tegese kearifan lokal lan kapinteran budaya masyarakat setempat kanggo ngwarisake nilai luhur."
+      },
+      {
+        id: 15,
+        stimulus: "",
+        question: "Yen maca crita legendha \"Asal Usul Kutha Surabaya\", prastawa utatama sing dadi tetenger jeneng kutha kasebut yaiku...",
+        options: {
+          A: "Perang gedhe antarane Prabu Siliwangi lan Walanda",
+          B: "Perang tandhing antarane Iwak Sura (hiu) lan Buaya",
+          C: "Bencana banjir bandang ing pesisir Madura",
+          D: "Kadadean prahu kecongeh ing kali Brantas"
+        },
+        answer: "B",
+        explanation: "Jeneng Surabaya asale saka perang tandhing antarane Iwak Sura (hiu) lan Baya (buaya)."
+      },
+      {
+        id: 16,
+        stimulus: "",
+        question: "Unsur ekstrinsik crita legendha sing sifate ora langsung mangaruhi struktur crita nanging dadi dhasar panulise yaiku...",
+        options: {
+          A: "Latar belakang sosial, budaya, lan kapercayan masyarakat panggonan",
+          B: "Pilihan tembung (diksi) lan gaya basa pengarang",
+          C: "Cacahing paraga lan watake",
+          D: "Ukuran dawa cendhake paragraf"
+        },
+        answer: "A",
+        explanation: "Latar belakang sosial, budaya, lan kapercayan masyarakat kalebu unsur ekstrinsik sing ana ing sanjabane teks."
+      },
+      {
+        id: 17,
+        stimulus: "",
+        question: "Crita fiksi prosa sing relatif singkat, ukurane bisa rampung diwaca ing sawijining lungguh (sekali duduk), lan mung ngemot siji prastawa baku diarani...",
+        options: { A: "Novel", B: "Roman", C: "Crita Cekak (Cerkak)", D: "Legendha" },
+        answer: "C",
+        explanation: "Crita Cekak (Cerkak) yaiku prosa fiksi ringkes sing rampung diwaca sak lungguhan lan fokus ing siji konflik utama."
+      },
+      {
+        id: 18,
+        stimulus: "",
+        question: "Tema sing asring dibahas ing cerkak sesambungan karo \"kekancan\" (paseduluran) yaiku babagan...",
+        options: {
+          A: "Urip ing alas gung liwang liwung",
+          B: "Tresna asih, setya kanca, lan tetulung ing wektu susah",
+          C: "Sejarah Madegipun Kraton Mataram",
+          D: "Tata cara nggawe batik tulis"
+        },
+        answer: "B",
+        explanation: "Cerkak tema kekancan lumrahe ngrembug bab kasetyan kanca, paseduluran, lan tetulung nalika susah."
+      },
+      {
+        id: 19,
+        stimulus: "",
+        question: "Paraga utama ing sawijining cerkak biasane...",
+        options: {
+          A: "Mung dadi paraga pambiyantu sing ora penting",
+          B: "Dadi punjer utawa pusate crita wiwit wiwitan nganti pungkasan",
+          C: "Muncul pisan wae ing pungkasan crita",
+          D: "Ora nduweni watak apa-apa"
+        },
+        answer: "B",
+        explanation: "Paraga utama dadi punjere crita sing ngalami konflik wiwit purwa nganti wasana."
+      },
+      {
+        id: 20,
+        stimulus: "",
+        question: "Nalika nulis utawa ngarang cerkak, sudut pandang wong kapisan (first-person point of view) nggunakake tembung sesulih...",
+        options: { A: "Panjenengan", B: "Dheweke", C: "Aku / kula", D: "Wong liya" },
+        answer: "C",
+        explanation: "Sudut pandang wong kapisan migunakake tembung sesulih 'aku' utawa 'kula'."
+      },
+      {
+        id: 21,
+        stimulus: "",
+        question: "Perangan pungkasan ing struktur cerkak sing nuduhake rampunge masalah utawa nasibe paraga diarani...",
+        options: { A: "Orientasi", B: "Komplikasi", C: "Resolusi", D: "Abstrak" },
+        answer: "C",
+        explanation: "Resolusi minangka perangan udhare prakara utawa rampunge konflik ing crita."
+      },
+      {
+        id: 22,
+        stimulus: "",
+        question: "Ing pacelathon antarane kanca raket, lumrahe nggunakake ragam basa...",
+        options: { A: "Krama Inggil", B: "Krama Alus", C: "Ngoko Lugu utawa Ngoko Alus", D: "Krama Lugu" },
+        answer: "C",
+        explanation: "Kanca raket sing wis akrab lumrahe guneman migunakake Ngoko Lugu utawa Ngoko Alus."
+      },
+      {
+        id: 23,
+        stimulus: "Gatekna crita cekak iki:\n\"Sanajan wis dielingake bolak-balik supaya ora kesed sinau, Doni tetep milih dolanan game online nganti lali wektu. Akibate, ing ujian semester iki bijine ajur.\"",
+        question: "Amanat sing kinandhut yaiku...",
+        options: {
+          A: "Dolanan game online iku wajib saben dina",
+          B: "Aja gampang percaya marang kanca cerak",
+          C: "Wong sing kesed sinau bakal nemoni kacilakan utawa asil sing ala",
+          D: "Ujian semester ora ana gunane"
+        },
+        answer: "C",
+        explanation: "Crita kasebut menehi piwulang supaya ora kesed sinau lan bisa mbagi wektu supaya ora oleh asil sing ala."
+      },
+      {
+        id: 24,
+        stimulus: "",
+        question: "Kepiye carane bedakake antarane crita cekak (cerkak) lan novel?",
+        options: {
+          A: "Cerkak luwih dawa lan komplek tinimbang novel",
+          B: "Cerkak mung duwe siji konflik utama lan paragane winates, dene novel luwih amba lan komplek konflik-e",
+          C: "Cerkak mung ditulis nganggo basa krama, novel nganggo basa Indonesia",
+          D: "Novel mesthi awujud tembang macapat"
+        },
+        answer: "B",
+        explanation: "Cerkak nduweni siji konflik utama lan paraga winates, dene novel nduweni alur lan konflik sing luwih amba."
+      },
+      {
+        id: 25,
+        stimulus: "\"Saka kadohan, kumara swarane Bagas nyeluk jenengku karo nggawa tas punggung sing wis suwek sithik ing pojoke.\"",
+        question: "Ukara kasebut nuduhake latar...",
+        options: { A: "Waktu", B: "Panggonan lan swasana", C: "Sosial", D: "Ekonomi" },
+        answer: "B",
+        explanation: "Tembung 'saka kadohan' lan swara nyeluk nggambarake latar panggonan lan swasana."
+      },
+      {
+        id: 26,
+        stimulus: "",
+        question: "Nalika kanca raketmu nampa musibah, sikap sing bener miturut nilai paseduluran (kekancan) yaiku...",
+        options: {
+          A: "Menehi silihan dhuwit kanthi bunga dhuwur",
+          B: "Melu susah lan menehi pambiyantu utawa panyengkuyung moral",
+          C: "Ora perduli merga dudu urusane",
+          D: "Ngguyu amarga rumangsa luwih seneng"
+        },
+        answer: "B",
+        explanation: "Nilai kekancan sing becik yaiku melu ngrasakake susah lan menehi pambiyantu utawa panyengkuyung moral."
+      },
+      {
+        id: 27,
+        stimulus: "",
+        question: "Apa tegese tembung \"Asrep\" utawa \"Adhem\" ing konteks swasana kekancan sing lagi ana masalah (pasulayan)?",
+        options: {
+          A: "Kahanan sing rame banget",
+          B: "Kahanan sing panas banget",
+          C: "Kahanan sing ngguyu kabeh",
+          D: "Kahanan sing kurang akrab, kaku, utawa katingal adoh siji lan sijine"
+        },
+        answer: "D",
+        explanation: "Ing konteks sesambungan kekancan, swasana 'adhem/asrep' tegese hubungan sing kaku, kurang akrab, lan adoh."
+      },
+      {
+        id: 28,
+        stimulus: "",
+        question: "Ing analisis unsur intrinsik cerkak, apa bedane watak paraga kanthi cara analitik lan dramatik?",
+        options: {
+          A: "Analitik langsung dijlentrehake dening pangarang, dene dramatik dibongkar liwat tumindak, dialog, lan tanggapan paraga liya.",
+          B: "Analitik mung kanggo paraga antagonis, dramatik kanggo protagonis.",
+          C: "Analitik ora ana ing cerkak modern.",
+          D: "Ora ana bedane, kalorone padha tegese."
+        },
+        answer: "A",
+        explanation: "Teknik analitik nerangake watak paraga kanthi langsung, dene dramatik liwat dialog, tumindak, lan tanggapan paraga liyane."
+      },
+      {
+        id: 29,
+        stimulus: "",
+        question: "Kepiye pangaribawane latar sosial budaya tumrap konflik ing crita cekak tema kekancan?",
+        options: {
+          A: "Latar sosial budaya ora nate ana pangaribawane marang cerkak.",
+          B: "Beda latar sosial budaya bisa nuwuhake salah paham utawa konflik batin antar kanca, nanging uga nguji rasa toleransi.",
+          C: "Mung mbatesi cacahe paraga ing crita.",
+          D: "Nemtokake dowo cendhake irah-irahan (judul)."
+        },
+        answer: "B",
+        explanation: "Prabedan latar sosial budaya ing crita bisa dadi sumber salah paham sekaligus nguji toleransi antar kanca."
+      },
+      {
+        id: 30,
+        stimulus: "",
+        question: "Saka titik sudut pandang pangarang (point of view), apa ciri khas menawa pangarang dadi \"wong katelu serba ngerti\" (third-person omniscient)?",
+        options: {
+          A: "Pangarang nggunakake tembung \"aku\" lan ngerti kabeh sing dipikirake paraga.",
+          B: "Pangarang nggunakake jeneng paraga utawa \"dheweke\", lan ngerti kabeh kahanan batin sarta pikiran kabeh paraga.",
+          C: "Pangarang mung nonton saka njaba tanpa ngerti batin paraga.",
+          D: "Crita mung awujud dialog tanpa narasi."
+        },
+        answer: "B",
+        explanation: "Wong katelu serba ngerti migunakake jeneng paraga utawa 'dheweke' lan mangerteni kabeh isi pikiran/batin paraga."
+      },
+      {
+        id: 31,
+        stimulus: "Gatekna gaya basa (majas) ing cerkak:\n\"Swarane angin wengi iku nyuwek-nyuwek atiku sing lagi nandang kedandanan.\"",
+        question: "Jinis majas apa sing digunakake?",
+        options: {
+          A: "Majas personifikasi",
+          B: "Majas litotes",
+          C: "Majas ironi",
+          D: "Majas pleonasme"
+        },
+        answer: "A",
+        explanation: "Majas personifikasi ngumpamakake barang mati (angin wengi) kaya-kaya bisa tumindak kaya manungsa (nyuwek-nyuwek)."
+      },
+      {
+        id: 32,
+        stimulus: "",
+        question: "Ing struktur crita cekak, apa sing diarani perangan \"koda\" utawa reorientation?",
+        options: {
+          A: "Pambuka utawa wiwitane crita",
+          B: "Puncak masalah sing paling nggegirisi",
+          C: "Bebungah utawa dudutan/amanat pungkasan saka pangarang marang pambaca",
+          D: "Daptar pustaka crita"
+        },
+        answer: "C",
+        explanation: "Koda minangka perangan panutup crita sing isi dudutan utawa piwulang pungkasan saka pangarang."
+      },
+      {
+        id: 33,
+        stimulus: "Gatekna pratelan-pratelan ing ngisor iki!\n(1) Tema\n(2) Latar\n(3) Watak paraga\n(4) Kalkulator laba rugi",
+        question: "Pratelan sing kalebu unsur-unsur intrinsik crita rakyat utawa legendha dituduhake dening nomer...",
+        options: {
+          A: "(1), (2), lan (3)",
+          B: "(1), (2), lan (4)",
+          C: "(1), (3), lan (4)",
+          D: "(2), (3), lan (4)"
+        },
+        answer: "A",
+        explanation: "Tema (1), latar (2), lan watak paraga (3) kalebu unsur intrinsik sing mbangun crita saka njero."
+      },
+      {
+        id: 34,
+        stimulus: "Gatekna titikan-titikan ing ngisor iki!\n(1) Lumrahe ngandhut unsur keajaiban utawa kedadean supranatural.\n(2) Ana gegayutane karo dumadine sawijining papan utawa asul-usul.\n(3) Dianggep bener-bener tau kedadean dening masyarakat pendukung crita mau.\n(4) Kabeh isine mesthi 100% murni dokumen sejarah ilmiah.",
+        question: "Titikan sing mbedakake crita legendha karo wacan narasi liyane dituduhake dening nomer...",
+        options: {
+          A: "(1), (2), lan (3)",
+          B: "(1), (2), lan (4)",
+          C: "(1), (3), lan (4)",
+          D: "(2), (3), lan (4)"
+        },
+        answer: "A",
+        explanation: "Legendha ngandhut unsur keajaiban (1), gegayutan karo asal-usul papan (2), lan dipercaya tau kedadean dening masyarakat (3)."
+      },
+      {
+        id: 35,
+        stimulus: "",
+        question: "Kelompok judul crita ing ngisor iki sing kabeh kalebu tuladha crita legendha ing wilayah Jawa Tengah utawa nuswantara yaiku...",
+        options: {
+          A: "Rawa Pening, Malin Kundang, lan Roro Jonggrang",
+          B: "Rawa Pening, Kalkulus lan Aljabar Matrix, lan Roro Jonggrang",
+          C: "Malin Kundang, Sistem Tata Surya Bima Sakti, lan Roro Jonggrang",
+          D: "Rawa Pening, Malin Kundang, lan Teori Darwin Evolusi Manungsa"
+        },
+        answer: "A",
+        explanation: "Rawa Pening (Jawa Tengah), Malin Kundang (Sumatera Barat), lan Roro Jonggrang (Jawa Tengah/Yogyakarta) kabeh kalebu crita legendha nuswantara."
+      },
+      {
+        id: 36,
+        stimulus: "",
+        question: "Struktur teks naratif (crita) lumrahe kasusun saka perangan-perangan kanthi urut yaiku...",
+        options: {
+          A: "Orientasi (pambuka), Komplikasi (anane masalah), lan Resolusi (pungkasan/udhare prakara)",
+          B: "Orientasi (pambuka), Tabel periodik unsur kimia, lan Resolusi",
+          C: "Komplikasi, Neraca keuangan perusahaan, lan Resolusi",
+          D: "Orientasi, Kode pos lan alamat kantor pos, lan Komplikasi"
+        },
+        answer: "A",
+        explanation: "Struktur utama teks naratif dumadi saka Orientasi, Komplikasi, lan Resolusi."
+      },
+      {
+        id: 37,
+        stimulus: "Gatekna pratelan-pratelan ing ngisor iki!\n(1) Konflik sing dibahas mung siji utawa winates.\n(2) Paraga sing dicritakake mung sethithik lan ora rumit.\n(3) Ukurane relatif cendhak lan bisa rampung diwaca sak lungguhan.\n(4) Jumlah halamane luwih saka 300 kaca buku.",
+        question: "Titikane crita cekak (cerkak) sing mbedakake karo novel dituduhake dening nomer...",
+        options: {
+          A: "(1), (2), lan (3)",
+          B: "(1), (2), lan (4)",
+          C: "(1), (3), lan (4)",
+          D: "(2), (3), lan (4)"
+        },
+        answer: "A",
+        explanation: "Cerkak nduweni konflik winates (1), paraga sethithik (2), lan rampung diwaca sak lungguhan (3)."
+      },
+      {
+        id: 38,
+        stimulus: "Gatekna sikap-sikap ing ngisor iki!\n(1) Setya kanca nalika susah utawa seneng.\n(2) Ora adol wadi utawa mbukak rusiah kanca raket.\n(3) Gelem ngelingake yen kanca tumindak kleru utawa salah.\n(4) Mung gelem kekancan karo sing sugih bandha bae.",
+        question: "Sikap lan tumindak sing nuduhake nilai paseduluran (kekancan) sing becik ing crita dituduhake dening nomer...",
+        options: {
+          A: "(1), (2), lan (3)",
+          B: "(1), (2), lan (4)",
+          C: "(1), (3), lan (4)",
+          D: "(2), (3), lan (4)"
+        },
+        answer: "A",
+        explanation: "Setya kanca (1), njaga rusiah/wadi kanca (2), lan gelem ngelingake yen kleru (3) kalebu nilai kekancan sing becik."
+      },
+      {
+        id: 39,
+        stimulus: "Gatekna unsur-unsur basa ing ngisor iki!\n(1) Ragam basa Ngoko Lugu utawa Ngoko Alus.\n(2) Pilihan tembung sing luwih akrab lan ora kaku.\n(3) Tembung sesulih wong kapisan (aku) utawa wong kapindho (kowe).\n(4) Istilah teknis kedokteran bedah syaraf.",
+        question: "Unsur basa sing asring digunakake ing dialog cerkak antarane kanca cedhak dituduhake dening nomer...",
+        options: {
+          A: "(1), (2), lan (3)",
+          B: "(1), (2), lan (4)",
+          C: "(1), (3), lan (4)",
+          D: "(2), (3), lan (4)"
+        },
+        answer: "A",
+        explanation: "Dialog kanca cedhak nganggo ragam ngoko lugu/alus (1), pilihan tembung akrab (2), lan tembung sesulih aku/kowe (3)."
+      },
+      {
+        id: 40,
+        stimulus: "Gatekna unsur-unsur ing ngisor iki!\n(1) Latar mburi kahanan sosial lan budaya masyarakat.\n(2) Kahanan utawa pengalaman uripe pangarang dhewe.\n(3) Nilai-nilai moral, agama, utawa keyakinan sing diugemi masyarakat.\n(4) Rega pasar saham global saben dina Senen.",
+        question: "Unsur ekstrinsik sing mangaruhi panulise crita legendha lan cerkak dituduhake dening nomer...",
+        options: {
+          A: "(1), (2), lan (3)",
+          B: "(1), (2), lan (4)",
+          C: "(1), (3), lan (4)",
+          D: "(2), (3), lan (4)"
+        },
+        answer: "A",
+        explanation: "Kahanan sosial budaya (1), pengalaman pangarang (2), lan nilai moral/agama masyarakat (3) kalebu unsur ekstrinsik."
+      },
+      {
+        id: 41,
+        stimulus: "",
+        question: "Kang diarani crita legendha ing kasusastran Jawa lan nuswantara yaiku...",
+        options: {
+          A: "crita rakyat sing nyritakake kewan-kewan sing bisa guneman kaya manungsa",
+          B: "crita prosa rakyat sing dianggep bener-bener tau kedadean lan ana gegayutane karo dumadine sawijining papan utawa panggonan",
+          C: "geguritan modern sing ditulis nganggo basa Jawa ngoko lugu",
+          D: "laporan asil pengamatan ilmiah babagan kahanan alam ing kutha gedhe"
+        },
+        answer: "B",
+        explanation: "Legendha yaiku crita rakyat sing dipercaya tau kedadean lan nerangake dumadine sawijining papan utawa panggonan."
+      },
+      {
+        id: 42,
+        stimulus: "",
+        question: "Kelompok judul ing ngisor iki sing kabeh kalebu tuladha crita legendha ing Jawa lan Indonesia yaiku...",
+        options: {
+          A: "Rawa Pening, Tangkuban Perahu, lan Malin Kundang",
+          B: "Si Kancil Nyolong Timun, Bawang Abang Bawang Putih, lan Timun Mas",
+          C: "Lutung Kasarung, Harry Potter, lan Doraemon",
+          D: "Babad Tanah Jawi, Kamus Pepak Basa Jawa, lan Panjebar Semangat"
+        },
+        answer: "A",
+        explanation: "Rawa Pening, Tangkuban Perahu, lan Malin Kundang minangka tuladha crita legendha terkenal ing Jawa lan Indonesia."
+      },
+      {
+        id: 43,
+        stimulus: "",
+        question: "Bedane crita cekak (cerkak) karo crita rakyat/legendha dideleng saka sipat lan sumber critane yaiku...",
+        options: {
+          A: "cerkak iku crita anonim sing diwarisake turun-temurun kanthi lisan, dene legendha iku karangan modern",
+          B: "cerkak iku fiksi modern sing ana jeneng pangarange lan alure padhet, dene legendha iku crita rakyat warisan lisan sing dianggep tau kedadean ing masyarakat",
+          C: "cerkak mesthi nyritakake asal-usul gunung lan tlaga, dene legendha nyritakake urip ing sekolah",
+          D: "cerkak ditulis nganggo aksara Jawa, dene legendha ditulis nganggo basa Inggris"
+        },
+        answer: "B",
+        explanation: "Cerkak kalebu sastra tulis modern sing cetha pangarange, dene legendha kalebu sastra lisan anonim sing dipercaya masyarakat."
+      },
+      {
+        id: 44,
+        stimulus: "",
+        question: "Dene bedane crita cekak (cerkak) karo crita rakyat/legendha dideleng saka dawa cendhake crita lan konflik yaiku...",
+        options: {
+          A: "cerkak nduweni konflik tunggal sing ringkes lan bisa rampung diwaca sak lungguhan, dene legendha nduweni alur sejarah papan sing luwih amba saka wiwitan nganti dumadine panggonan",
+          B: "cerkak nduweni 20 bab sing dawa banget, dene legendha mung rong ukara",
+          C: "cerkak ora nduweni paraga lan latar, dene legendha nduweni paraga lengkap",
+          D: "cerkak lan legendha ora nduweni prabedan babar pisan"
+        },
+        answer: "A",
+        explanation: "Cerkak fokus ing siji konflik ringkes sak lungguhan, dene legendha nyritakake asal-usul papan wiwit mula nganti dadine panggonan."
+      },
+      {
+        id: 45,
+        stimulus: "",
+        question: "Unsur intrinsik \"Latar\" (setting) ing sajroning crita naratif (legendha utawa cerkak) kaperang dadi telung jinis utama, yaiku...",
+        options: {
+          A: "latar irah-irahan, latar sampul buku, lan latar penerbit",
+          B: "latar panggonan (papan), latar wektu, lan latar swasana",
+          C: "latar pendidikan, latar pagawean, lan latar penghasilan",
+          D: "latar pambuka, latar isi, lan latar panutup"
+        },
+        answer: "B",
+        explanation: "Telung jinis latar ing crita naratif yaiku latar panggonan, latar wektu, lan latar swasana."
+      },
+      {
+        id: 46,
+        stimulus: "",
+        question: "Fungsi utama unsur intrinsik latar (setting) ing sajroning crita cekak utawa legendha yaiku...",
+        options: {
+          A: "nggambarake kanthi cetha papan kedadean, wektu prastawa, sarta kahanan batin/swasana supaya crita katon urip lan nyata",
+          B: "ngitung cacahing tembung sing digunakake dening pangarang",
+          C: "ngganteni perane paraga utama ing sajroning konflik crita",
+          D: "nemtokake rega buku kumpulan cerkak ing toko buku"
+        },
+        answer: "A",
+        explanation: "Latar ndadekake crita luwih urip lan nyata amarga cetha kapan, ing ngendi, lan kepiye swasana kedadeane."
+      },
+      {
+        id: 47,
+        stimulus: "",
+        question: "Tuladha ukara kang nggunakake Basa Ngoko Alus sing bener kanggo pacelathon marang kanca sing wis akrab nanging tetep ngajeni yaiku...",
+        options: {
+          A: "\"Kowe mengko sida melu aku menyang omahe Pak Guru apa ora?\"",
+          B: "\"Panjenengan mengko sida ndherek aku menyang daleme Pak Guru apa ora?\"",
+          C: "\"Kula mangke siyos ndherek panjenengan dhateng dalemipun Pak Guru.\"",
+          D: "\"Aku arep mangan sega pecel ing warung ngarep sekolah.\""
+        },
+        answer: "B",
+        explanation: "Ukara B nyampurake tembung ngoko ('mengko sida', 'aku menyang') karo tembung krama inggil ('panjenengan', 'ndherek', 'daleme')."
+      },
+      {
+        id: 48,
+        stimulus: "",
+        question: "Tetenger utama ukara sing migunakake ragam Basa Ngoko Alus yaiku...",
+        options: {
+          A: "kabeh tembunge migunakake tembung krama inggil tanpa ana tembung ngoko",
+          B: "migunakake tembung ngoko sing dicampur karo tembung krama inggil kanggo ngajeni wong sing diajak guneman utawa sing dicritakake",
+          C: "mung digunakake dening bocah cilik marang kewan ingon-ingon",
+          D: "ora kena migunakake tembung sesulih \"panjenengan\" utawa \"sliramu\""
+        },
+        answer: "B",
+        explanation: "Basa Ngoko Alus nduweni tetenger campuran tembung ngoko lan krama inggil minangka wujud pakurmatan."
+      },
+      {
+        id: 49,
+        stimulus: "Gatekna pesen moral ing ngisor iki:\n\"Aja gampang Srakah lan sembrana marang wong sing wis menehi pitulung, amarga akibat saka tumindak ala bakal bali marang awak dhewe.\"",
+        question: "Piwulang luhur (amanat) utama sing kinandhut ing pethikan kasebut yaiku...",
+        options: {
+          A: "kita kudu tansah ngajeni, ngucapake matur nuwun, lan ora srakah marang wong sing wis nulungi kita",
+          B: "kita kudu njaluk pitulung marang wong liya kanthi cara meksa",
+          C: "tumindak srakah iku lumrah ditindakake supaya cepet sugih",
+          D: "wong sing menehi pitulung kudu diwales kanthi tumindak sembrana"
+        },
+        answer: "A",
+        explanation: "Pesen moral kasebut ngelingake supaya ora srakah/sembrana lan tansah ngajeni wong sing wis menehi pitulung."
+      },
+      {
+        id: 50,
+        stimulus: "Gatekna pesen moral ing ngisor iki:\n\"Aja gampang Srakah lan sembrana marang wong sing wis menehi pitulung, amarga akibat saka tumindak ala bakal bali marang awak dhewe.\"",
+        question: "Menawa piwulang luhur kasebut dikaitake karo kauripan nyata ing pasrawungan kekancan saben dina, tumindak sing paling trep yaiku...",
+        options: {
+          A: "nglalekake jasane kanca sing wis ngancani nalika kita lagi kesusahan",
+          B: "njupuk hak utawa barang duweke kanca tanpa idin amarga rumangsa wis akrab",
+          C: "njaga kapercayan kanca, ngajeni kabecikane, lan tansah eling mbales budi kanthi tumindak becik",
+          D: "nyalahake kanca nalika kita nemoni kegagalan ing sekolah"
+        },
+        answer: "C",
+        explanation: "Ing pasrawungan kekancan saben dina, piwulang kasebut diwujudake kanthi njaga kapercayan lan ngajeni kabecikane kanca."
+      }
+    ];
+
+    const STORAGE_KEY = "remidi_sas_bjawa_viii_results_v1";
+    const ADMIN_PIN_KEY = "remidi_sas_bjawa_viii_admin_pin_v1";
+    const DEFAULT_ADMIN_PIN = "1234";
+    const EXAM_DURATION_SECONDS = 60 * 60; // 60 menit hitung mundur
+
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = {};
+    let doubtfulQuestions = {};
+    let sessionCount = 0;
+    let remainingSeconds = EXAM_DURATION_SECONDS;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let isExamActive = false;
+    let isSubmitted = false;
+    let hasTriggeredTabViolation = false;
+    let activeReviewFilter = "all";
+    let studentIdentity = { name: "", number: "", className: "" };
+    let isAdminUnlocked = false;
+    let previousViewMode = "startGate";
+    let inMemoryResults = [];
+
+    function readWindowNameResults() {
+      try {
+        if (typeof window.name !== "string" || !window.name.startsWith("REMIDI_BJAWA_8:")) {
+          return [];
+        }
+        const parsed = JSON.parse(window.name.slice("REMIDI_BJAWA_8:".length));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function writeWindowNameResults(list) {
+      try {
+        window.name = "REMIDI_BJAWA_8:" + JSON.stringify(list);
+      } catch (_err) {}
+    }
+
+    function mergeUniqueRecords(...lists) {
+      const seen = new Set();
+      const merged = [];
+      lists.forEach((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const key = item.id || `${item.name}|${item.finishedAt}|${item.score}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(item);
+          }
+        });
+      });
+      return merged.sort((a, b) => {
+        const tsA = Number(a.timestamp || 0);
+        const tsB = Number(b.timestamp || 0);
+        if (tsA && tsB && tsA !== tsB) return tsB - tsA;
+        return 0;
+      });
+    }
+
+    function formatDuration(totalSeconds) {
+      const safeSec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function shuffleQuestionsAndOptions(bank) {
+      const cloned = bank.map((item) => ({
+        ...item,
+        options: { ...item.options }
+      }));
+
+      for (let i = cloned.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      return cloned.map((q) => {
+        const texts = letters.map((l) => q.options[l]);
+        for (let i = texts.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [texts[i], texts[j]] = [texts[j], texts[i]];
+        }
+
+        const newOptions = {};
+        let newAnswer = q.answer;
+        const correctText = q.options[q.answer];
+
+        letters.forEach((l, idx) => {
+          newOptions[l] = texts[idx];
+          if (texts[idx] === correctText) {
+            newAnswer = l;
+          }
+        });
+
+        return {
+          ...q,
+          options: newOptions,
+          answer: newAnswer
+        };
+      });
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      remainingSeconds = EXAM_DURATION_SECONDS;
+      elapsedSeconds = 0;
+      document.getElementById("timerDisplay").textContent = formatDuration(remainingSeconds);
+      timerInterval = setInterval(() => {
+        if (isExamActive && !isSubmitted) {
+          elapsedSeconds += 1;
+          remainingSeconds = Math.max(0, EXAM_DURATION_SECONDS - elapsedSeconds);
+          document.getElementById("timerDisplay").textContent = formatDuration(remainingSeconds);
+
+          if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            evaluateAndShowResults({
+              violated: false,
+              reason: "",
+              timeUp: true
+            });
+          }
+        }
+      }, 1000);
+    }
+
+    async function requestAppFullscreen() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_err) {}
+      updateFullscreenUI();
+    }
+
+    async function exitAppFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (_err) {}
+      updateFullscreenUI();
+    }
+
+    function updateFullscreenUI() {
+      const badge = document.getElementById("fullscreenStatusBadge");
+      const btn = document.getElementById("enterFullscreenBtn");
+      const isFs = Boolean(document.fullscreenElement);
+
+      if (isExamActive) {
+        badge.classList.remove("hidden");
+        if (isFs) {
+          badge.textContent = "Layar Penuh Aktif";
+          badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          btn.classList.add("hidden");
+        } else {
+          badge.textContent = "Layar Penuh Nonaktif";
+          badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300";
+          btn.classList.remove("hidden");
+        }
+      } else {
+        badge.classList.add("hidden");
+        btn.classList.add("hidden");
+      }
+    }
+
+    function showModal({ title, message, confirmText = "Ya, Lanjutkan", showCancel = true, extraHtml = "", onConfirm, onCancel }) {
+      const modal = document.getElementById("customModal");
+      const titleEl = document.getElementById("modalTitle");
+      const msgEl = document.getElementById("modalMessage");
+      const extraEl = document.getElementById("modalExtraContent");
+      const cancelBtn = document.getElementById("modalCancelBtn");
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      confirmBtn.textContent = confirmText;
+      cancelBtn.classList.toggle("hidden", !showCancel);
+
+      if (extraHtml) {
+        extraEl.innerHTML = extraHtml;
+        extraEl.classList.remove("hidden");
+      } else {
+        extraEl.innerHTML = "";
+        extraEl.classList.add("hidden");
+      }
+
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      const newCancel = cancelBtn.cloneNode(true);
+      const newConfirm = confirmBtn.cloneNode(true);
+      cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+      confirmBtn.parentNode.replaceChild(newConfirm, confirmBtn);
+
+      newCancel.addEventListener("click", () => {
+        closeModal();
+        if (typeof onCancel === "function") onCancel();
+      });
+      newConfirm.addEventListener("click", () => {
+        if (typeof onConfirm === "function") {
+          const shouldClose = onConfirm(closeModal);
+          if (shouldClose !== false) closeModal();
+        } else {
+          closeModal();
+        }
+      });
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function prepareNewSession(resetIdentity = false) {
+      if (timerInterval) clearInterval(timerInterval);
+      sessionCount += 1;
+      shuffledQuestions = shuffleQuestionsAndOptions(QUESTION_BANK);
+      currentIndex = 0;
+      userAnswers = {};
+      doubtfulQuestions = {};
+      remainingSeconds = EXAM_DURATION_SECONDS;
+      elapsedSeconds = 0;
+      isExamActive = false;
+      isSubmitted = false;
+      hasTriggeredTabViolation = false;
+      activeReviewFilter = "all";
+      previousViewMode = "startGate";
+
+      if (resetIdentity) {
+        studentIdentity = { name: "", number: "", className: "" };
+        document.getElementById("studentName").value = "";
+        document.getElementById("studentNumber").value = "";
+        document.getElementById("studentClass").value = "";
+      }
+
+      document.getElementById("sessionCounter").textContent = String(sessionCount);
+      document.getElementById("gateSessionCounter").textContent = String(sessionCount);
+      const now = new Date();
+      document.getElementById("shuffleTimestamp").textContent =
+        `Diacak: ${now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+
+      document.getElementById("timerDisplay").textContent = formatDuration(EXAM_DURATION_SECONDS);
+      document.getElementById("activeExamBar").classList.add("hidden");
+      document.getElementById("shuffleBanner").classList.add("hidden");
+      document.getElementById("shuffleBanner").classList.remove("flex");
+      document.getElementById("quizWorkspace").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("grid");
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("startGateSection").classList.remove("hidden");
+      document.getElementById("identityErrorMsg").classList.add("hidden");
+
+      updateFullscreenUI();
+      updateStats();
+    }
+
+    async function beginExamSession() {
+      const nameInput = document.getElementById("studentName").value.trim();
+      const numberInput = document.getElementById("studentNumber").value.trim();
+      const classInput = document.getElementById("studentClass").value.trim();
+      const errEl = document.getElementById("identityErrorMsg");
+      const nameWords = nameInput.split(/\s+/).filter(Boolean);
+
+      if (!nameInput) {
+        errEl.textContent = "Nama lengkap siswa wajib diisi sebelum memulai ujian.";
+        errEl.classList.remove("hidden");
+        document.getElementById("studentName").focus();
+        return;
+      }
+
+      if (nameWords.length < 2) {
+        errEl.textContent = "Nama lengkap harus diisi minimal 2 kata. Jika hanya 1 kata, ujian tidak dapat diakses.";
+        errEl.classList.remove("hidden");
+        document.getElementById("studentName").focus();
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      studentIdentity = {
+        name: nameInput,
+        number: numberInput,
+        className: classInput
+      };
+
+      const absenClassText = [
+        numberInput ? `Absen ${numberInput}` : "",
+        classInput ? `Kelas ${classInput}` : ""
+      ].filter(Boolean).join(" / ") || "-";
+
+      document.getElementById("headerStudentName").textContent = studentIdentity.name;
+      document.getElementById("headerStudentClass").textContent = absenClassText;
+
+      currentIndex = 0;
+      userAnswers = {};
+      doubtfulQuestions = {};
+      isExamActive = true;
+      isSubmitted = false;
+      hasTriggeredTabViolation = false;
+      previousViewMode = "quiz";
+
+      document.getElementById("startGateSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("activeExamBar").classList.remove("hidden");
+      document.getElementById("shuffleBanner").classList.remove("hidden");
+      document.getElementById("shuffleBanner").classList.add("flex");
+      document.getElementById("quizWorkspace").classList.remove("hidden");
+      document.getElementById("quizWorkspace").classList.add("grid");
+
+      startTimer();
+      renderQuestion();
+      renderQuestionNavGrid();
+      updateStats();
+      await requestAppFullscreen();
+    }
+
+    function renderQuestion() {
+      const q = shuffledQuestions[currentIndex];
+      if (!q) return;
+
+      const displayNum = currentIndex + 1;
+      document.getElementById("questionNumberBadge").textContent = `Soal ${displayNum} dari ${shuffledQuestions.length}`;
+      document.getElementById("originalRefBadge").textContent = `Bank Soal #${q.id}`;
+
+      const stimulusBox = document.getElementById("stimulusBox");
+      const stimulusContent = document.getElementById("stimulusContent");
+      if (q.stimulus && q.stimulus.trim() !== "") {
+        stimulusContent.textContent = q.stimulus;
+        stimulusBox.classList.remove("hidden");
+      } else {
+        stimulusContent.textContent = "";
+        stimulusBox.classList.add("hidden");
+      }
+
+      document.getElementById("questionText").textContent = `${displayNum}. ${q.question}`;
+
+      const isDoubt = Boolean(doubtfulQuestions[q.id]);
+      const doubtBtn = document.getElementById("toggleDoubtBtn");
+      const doubtLabel = document.getElementById("doubtBtnLabel");
+      if (isDoubt) {
+        doubtBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500 bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer shadow-2xs";
+        doubtLabel.textContent = "Ditandai Ragu-ragu";
+      } else {
+        doubtBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition cursor-pointer";
+        doubtLabel.textContent = "Tandai Ragu-ragu";
+      }
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      const selectedOption = userAnswers[q.id];
+
+      ["A", "B", "C", "D"].forEach((letter) => {
+        const isSelected = selectedOption === letter;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 flex items-start gap-3.5 cursor-pointer ${
+          isSelected
+            ? "border-rose-600 bg-rose-50/90 text-slate-900 shadow-2xs"
+            : "border-slate-200 bg-white hover:border-rose-300 hover:bg-slate-50 text-slate-700"
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0 ${
+            isSelected
+              ? "bg-rose-700 text-white"
+              : "bg-slate-100 text-slate-700 border border-slate-300"
+          }">
+            ${letter}
+          </span>
+          <span class="text-sm sm:text-base leading-relaxed pt-0.5">${q.options[letter]}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          userAnswers[q.id] = letter;
+          renderQuestion();
+          renderQuestionNavGrid();
+          updateStats();
+        });
+
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      document.getElementById("nextBtn").disabled = currentIndex === shuffledQuestions.length - 1;
+    }
+
+    function renderQuestionNavGrid() {
+      const grid = document.getElementById("questionNavGrid");
+      grid.innerHTML = "";
+
+      shuffledQuestions.forEach((q, idx) => {
+        const displayNum = idx + 1;
+        const isCurrent = idx === currentIndex;
+        const isAnswered = Boolean(userAnswers[q.id]);
+        const isDoubt = Boolean(doubtfulQuestions[q.id]);
+
+        let pillClasses = "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+        if (isCurrent) {
+          pillClasses = "bg-rose-700 text-white border-rose-800 ring-2 ring-rose-300 font-extrabold";
+        } else if (isDoubt) {
+          pillClasses = "bg-amber-400 text-slate-950 border-amber-500 font-bold";
+        } else if (isAnswered) {
+          pillClasses = "bg-emerald-600 text-white border-emerald-700 font-bold";
+        }
+
+        const pillBtn = document.createElement("button");
+        pillBtn.type = "button";
+        pillBtn.className = `nav-pill h-10 rounded-xl border text-xs sm:text-sm flex items-center justify-center cursor-pointer ${pillClasses}`;
+        pillBtn.textContent = String(displayNum);
+        pillBtn.title = `Soal ${displayNum}`;
+
+        pillBtn.addEventListener("click", () => {
+          currentIndex = idx;
+          renderQuestion();
+          renderQuestionNavGrid();
+        });
+
+        grid.appendChild(pillBtn);
+      });
+    }
+
+    function updateStats() {
+      const answered = Object.keys(userAnswers).length;
+      const doubt = Object.values(doubtfulQuestions).filter(Boolean).length;
+      document.getElementById("answeredCount").textContent = String(answered);
+      document.getElementById("doubtCount").textContent = String(doubt);
+    }
+
+    function handleFinishQuiz() {
+      const answered = Object.keys(userAnswers).length;
+      const unanswered = shuffledQuestions.length - answered;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal yang belum dijawab. Apakah Anda yakin ingin menyelesaikan kuis dan melihat nilai sekarang?`
+        : "Semua 50 soal telah terjawab. Apakah Anda yakin ingin menyelesaikan kuis dan melihat nilai?";
+
+      showModal({
+        title: "Selesaikan Kuis?",
+        message: msg,
+        confirmText: "Ya, Lihat Nilai",
+        showCancel: true,
+        onConfirm: () => evaluateAndShowResults({ violated: false, reason: "" })
+      });
+    }
+
+    function triggerTabViolation(reasonText) {
+      if (!isExamActive || isSubmitted || hasTriggeredTabViolation) return;
+      hasTriggeredTabViolation = true;
+      evaluateAndShowResults({
+        violated: true,
+        reason: reasonText || "Terdeteksi membuka tab lain atau meninggalkan layar ujian."
+      });
+    }
+
+    function saveResultToLocalStorage(record) {
+      inMemoryResults = mergeUniqueRecords([record], inMemoryResults);
+
+      let existingLocal = [];
+      try {
+        const rawLocal = localStorage.getItem(STORAGE_KEY);
+        existingLocal = rawLocal ? JSON.parse(rawLocal) : [];
+      } catch (_err) {
+        existingLocal = [];
+      }
+
+      let existingSession = [];
+      try {
+        const rawSession = sessionStorage.getItem(STORAGE_KEY);
+        existingSession = rawSession ? JSON.parse(rawSession) : [];
+      } catch (_err) {
+        existingSession = [];
+      }
+
+      const existingWindow = readWindowNameResults();
+      const combined = mergeUniqueRecords([record], inMemoryResults, existingLocal, existingSession, existingWindow);
+      inMemoryResults = combined;
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(combined));
+      } catch (_err) {}
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(combined));
+      } catch (_err) {}
+      writeWindowNameResults(combined);
+    }
+
+    function getStoredResults() {
+      let localList = [];
+      try {
+        const rawLocal = localStorage.getItem(STORAGE_KEY);
+        localList = rawLocal ? JSON.parse(rawLocal) : [];
+      } catch (_err) {
+        localList = [];
+      }
+
+      let sessionList = [];
+      try {
+        const rawSession = sessionStorage.getItem(STORAGE_KEY);
+        sessionList = rawSession ? JSON.parse(rawSession) : [];
+      } catch (_err) {
+        sessionList = [];
+      }
+
+      const windowList = readWindowNameResults();
+      const combined = mergeUniqueRecords(inMemoryResults, localList, sessionList, windowList);
+      inMemoryResults = combined;
+      return combined;
+    }
+
+    function evaluateAndShowResults({ violated = false, reason = "", timeUp = false } = {}) {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      isExamActive = false;
+      previousViewMode = "result";
+      if (timerInterval) clearInterval(timerInterval);
+
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      shuffledQuestions.forEach((q) => {
+        const picked = userAnswers[q.id];
+        if (!picked) {
+          unanswered += 1;
+        } else if (picked === q.answer) {
+          correct += 1;
+        } else {
+          wrong += 1;
+        }
+      });
+
+      const score = Math.round((correct / shuffledQuestions.length) * 100);
+      const statusLabel = violated
+        ? "Keluar Otomatis - Pindah Tab"
+        : timeUp
+          ? "Selesai - Waktu Habis (60 Menit)"
+          : "Selesai Normal";
+
+      const absenClassText = [
+        studentIdentity.number ? `Absen ${studentIdentity.number}` : "",
+        studentIdentity.className ? `Kelas ${studentIdentity.className}` : ""
+      ].filter(Boolean).join(" / ") || "-";
+
+      const finishedAtDisplay = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      saveResultToLocalStorage({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: Date.now(),
+        name: studentIdentity.name || "Siswa",
+        number: studentIdentity.number || "-",
+        className: studentIdentity.className || "-",
+        absenClass: absenClassText,
+        score,
+        correct,
+        wrong,
+        unanswered,
+        durationSeconds: elapsedSeconds,
+        durationFormatted: formatDuration(elapsedSeconds),
+        status: statusLabel,
+        violated,
+        violationReason: reason,
+        finishedAt: finishedAtDisplay
+      });
+
+      const violationBanner = document.getElementById("violationAlertBanner");
+      const statusPill = document.getElementById("resultStatusPill");
+      if (violated) {
+        violationBanner.classList.remove("hidden");
+        document.getElementById("violationReasonDetail").textContent =
+          `${reason} Aplikasi langsung keluar dari sesi ujian dan menampilkan nilai Anda.`;
+        statusPill.textContent = "Keluar otomatis karena membuka tab lain / keluar layar";
+        statusPill.className = "inline-block text-xs font-bold uppercase tracking-wider text-red-700 bg-red-50 border border-red-300 px-3 py-1 rounded-full mb-2";
+      } else {
+        violationBanner.classList.add("hidden");
+        statusPill.textContent = statusLabel;
+        statusPill.className = "inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2";
+      }
+
+      document.getElementById("summaryName").textContent = studentIdentity.name || "Siswa";
+      document.getElementById("summaryClass").textContent = absenClassText;
+      document.getElementById("summaryDuration").textContent = formatDuration(elapsedSeconds);
+
+      document.getElementById("finalScoreDisplay").textContent = String(score);
+      document.getElementById("correctCountDisplay").textContent = String(correct);
+      document.getElementById("wrongCountDisplay").textContent = String(wrong);
+      document.getElementById("unansweredCountDisplay").textContent = String(unanswered);
+
+      document.getElementById("activeExamBar").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("grid");
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+
+      updateFullscreenUI();
+      exitAppFullscreen();
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById("reviewListContainer");
+      container.innerHTML = "";
+
+      document.querySelectorAll(".filter-review-btn").forEach((btn) => {
+        const isActive = btn.dataset.filter === activeReviewFilter;
+        btn.className = isActive
+          ? "filter-review-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+          : "filter-review-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer";
+      });
+
+      let renderedCount = 0;
+
+      shuffledQuestions.forEach((q, idx) => {
+        const displayNum = idx + 1;
+        const picked = userAnswers[q.id] || null;
+        const isCorrect = picked === q.answer;
+
+        if (activeReviewFilter === "correct" && !isCorrect) return;
+        if (activeReviewFilter === "wrong" && isCorrect) return;
+
+        renderedCount += 1;
+
+        let statusBadge = "";
+        let cardBorder = "border-red-200 bg-red-50/20";
+        if (isCorrect) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Benar</span>`;
+          cardBorder = "border-emerald-200 bg-emerald-50/20";
+        } else if (!picked) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700">Tidak Dijawab</span>`;
+          cardBorder = "border-slate-200 bg-slate-50/40";
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-800 border border-red-200">Salah</span>`;
+        }
+
+        const item = document.createElement("div");
+        item.className = `rounded-2xl border ${cardBorder} p-4 sm:p-5 space-y-3`;
+
+        const stimulusHtml = q.stimulus
+          ? `<div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-600 whitespace-pre-line">${q.stimulus}</div>`
+          : "";
+
+        const optionsHtml = ["A", "B", "C", "D"]
+          .map((opt) => {
+            const isKey = opt === q.answer;
+            const isUserPick = opt === picked;
+            let rowClass = "bg-white border-slate-200 text-slate-700";
+            let tag = "";
+
+            if (isKey) {
+              rowClass = "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold";
+              tag = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Kunci Jawaban</span>`;
+            } else if (isUserPick && !isKey) {
+              rowClass = "bg-red-50 border-red-300 text-red-900";
+              tag = `<span class="ml-auto text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-md">Jawaban Anda</span>`;
+            }
+
+            return `
+              <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs sm:text-sm ${rowClass}">
+                <span class="font-extrabold">${opt}.</span>
+                <span>${q.options[opt]}</span>
+                ${tag}
+              </div>
+            `;
+          })
+          .join("");
+
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base text-slate-900">Soal ${displayNum}</span>
+              <span class="text-xs text-slate-400">(Bank #${q.id})</span>
+            </div>
+            ${statusBadge}
+          </div>
+          ${stimulusHtml}
+          <p class="font-semibold text-sm sm:text-base text-slate-900">${q.question}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optionsHtml}</div>
+          <div class="pt-2 border-t border-slate-200/80 text-xs sm:text-sm text-slate-700">
+            <strong class="text-rose-800">Pembahasan:</strong> ${q.explanation}
+          </div>
+        `;
+
+        container.appendChild(item);
+      });
+
+      if (renderedCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+            Tidak ada soal yang sesuai dengan filter yang dipilih.
+          </div>
+        `;
+      }
+    }
+
+    function openAdminMenu() {
+      if (isExamActive && !isSubmitted) {
+        showModal({
+          title: "Ujian Sedang Berlangsung",
+          message: "Menu Admin tidak dapat dibuka saat ujian siswa sedang aktif.",
+          confirmText: "Mengerti",
+          showCancel: false
+        });
+        return;
+      }
+
+      const savedPin = (() => {
+        try {
+          return localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN;
+        } catch (_err) {
+          return DEFAULT_ADMIN_PIN;
+        }
+      })();
+
+      if (isAdminUnlocked) {
+        showAdminPanelView();
+        return;
+      }
+
+      showModal({
+        title: "Masuk Menu Admin / Guru",
+        message: "Masukkan PIN Admin untuk melihat daftar nama siswa dan hasil nilai remidi.",
+        confirmText: "Masuk",
+        showCancel: true,
+        extraHtml: `
+          <div class="space-y-2">
+            <label for="adminPinInput" class="block text-xs font-semibold text-slate-700">PIN Guru (Default: ${DEFAULT_ADMIN_PIN})</label>
+            <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600" />
+            <p id="adminPinError" class="hidden text-xs font-semibold text-red-600">PIN salah. Silakan coba lagi.</p>
+          </div>
+        `,
+        onConfirm: () => {
+          const inputEl = document.getElementById("adminPinInput");
+          const errEl = document.getElementById("adminPinError");
+          const entered = inputEl ? inputEl.value.trim() : "";
+          if (entered === savedPin) {
+            isAdminUnlocked = true;
+            showAdminPanelView();
+            return true;
+          }
+          if (errEl) errEl.classList.remove("hidden");
+          return false;
+        }
+      });
+
+      setTimeout(() => {
+        const pinEl = document.getElementById("adminPinInput");
+        if (pinEl) pinEl.focus();
+      }, 50);
+    }
+
+    function showAdminPanelView() {
+      document.getElementById("startGateSection").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.add("hidden");
+      document.getElementById("quizWorkspace").classList.remove("grid");
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.remove("hidden");
+      renderAdminRecordsTable();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeAdminPanelView() {
+      document.getElementById("adminSection").classList.add("hidden");
+      if (previousViewMode === "result") {
+        document.getElementById("resultSection").classList.remove("hidden");
+      } else {
+        document.getElementById("startGateSection").classList.remove("hidden");
+      }
+    }
+
+    function renderAdminRecordsTable() {
+      const records = getStoredResults();
+      const tbody = document.getElementById("adminRecordsTableBody");
+
+      const total = records.length;
+      const avg = total > 0
+        ? Math.round(records.reduce((acc, r) => acc + (Number(r.score) || 0), 0) / total)
+        : 0;
+      const normalCount = records.filter((r) => !r.violated).length;
+      const violationCount = records.filter((r) => r.violated).length;
+
+      document.getElementById("adminTotalStudents").textContent = String(total);
+      document.getElementById("adminAvgScore").textContent = String(avg);
+      document.getElementById("adminNormalCount").textContent = String(normalCount);
+      document.getElementById("adminViolationCount").textContent = String(violationCount);
+
+      if (total === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+              Belum ada data hasil pengerjaan siswa yang tersimpan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records
+        .map((r, idx) => {
+          const badgeHtml = r.violated
+            ? `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-800 border border-red-200">Keluar Otomatis - Pindah Tab</span>`
+            : `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Selesai Normal</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="px-4 py-3 font-semibold text-slate-600">${idx + 1}</td>
+              <td class="px-4 py-3 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="px-4 py-3 text-slate-600">${escapeHtml(r.absenClass || "-")}</td>
+              <td class="px-4 py-3 font-extrabold text-rose-700">${r.score}</td>
+              <td class="px-4 py-3 text-slate-700">${r.correct}/50</td>
+              <td class="px-4 py-3">${badgeHtml}</td>
+              <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${escapeHtml(r.finishedAt || "-")}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function exportResultsToCsv() {
+      const records = getStoredResults();
+      if (records.length === 0) {
+        showModal({
+          title: "Tidak Ada Data",
+          message: "Belum ada data hasil siswa untuk diekspor ke CSV.",
+          confirmText: "Tutup",
+          showCancel: false
+        });
+        return;
+      }
+
+      const headers = ["No", "Nama Siswa", "No Absen", "Kelas", "Skor", "Benar", "Salah", "Kosong", "Durasi", "Status", "Waktu Selesai"];
+      const rows = records.map((r, i) => [
+        i + 1,
+        r.name,
+        r.number || "-",
+        r.className || "-",
+        r.score,
+        r.correct,
+        r.wrong,
+        r.unanswered,
+        r.durationFormatted || "00:00",
+        r.status,
+        r.finishedAt || "-"
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Rekap_Remidi_SAS_BJawa_VIII_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllStoredResults() {
+      const records = getStoredResults();
+      if (records.length === 0) return;
+
+      showModal({
+        title: "Hapus Semua Riwayat Nilai?",
+        message: `Seluruh ${records.length} data hasil siswa akan dihapus permanen. Lanjutkan?`,
+        confirmText: "Ya, Hapus",
+        showCancel: true,
+        onConfirm: () => {
+          inMemoryResults = [];
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (_err) {}
+          try {
+            sessionStorage.removeItem(STORAGE_KEY);
+          } catch (_err) {}
+          writeWindowNameResults([]);
+          renderAdminRecordsTable();
+        }
+      });
+    }
+
+    function bindEvents() {
+      document.getElementById("studentIdentityForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        beginExamSession();
+      });
+
+      document.getElementById("enterFullscreenBtn").addEventListener("click", () => {
+        requestAppFullscreen();
+      });
+
+      document.addEventListener("fullscreenchange", updateFullscreenUI);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && isExamActive && !isSubmitted) {
+          triggerTabViolation("Halaman disembunyikan atau Anda berpindah ke tab/aplikasi lain.");
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        if (isExamActive && !isSubmitted) {
+          triggerTabViolation("Jendela ujian kehilangan fokus / keluar dari layar aktif.");
+        }
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        if (currentIndex > 0) {
+          currentIndex -= 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        if (currentIndex < shuffledQuestions.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        }
+      });
+
+      document.getElementById("clearAnswerBtn").addEventListener("click", () => {
+        const q = shuffledQuestions[currentIndex];
+        if (q && userAnswers[q.id]) {
+          delete userAnswers[q.id];
+          renderQuestion();
+          renderQuestionNavGrid();
+          updateStats();
+        }
+      });
+
+      document.getElementById("toggleDoubtBtn").addEventListener("click", () => {
+        const q = shuffledQuestions[currentIndex];
+        if (!q) return;
+        doubtfulQuestions[q.id] = !doubtfulQuestions[q.id];
+        renderQuestion();
+        renderQuestionNavGrid();
+        updateStats();
+      });
+
+      const confirmNewSession = () => {
+        showModal({
+          title: "Mulai Sesi Baru & Acak Ulang?",
+          message: "Seluruh 50 soal dan opsi akan diacak ulang dan kembali ke form identitas siswa. Lanjutkan?",
+          confirmText: "Ya, Sesi Baru",
+          showCancel: true,
+          onConfirm: () => prepareNewSession(false)
+        });
+      };
+
+      document.getElementById("reshuffleBtn").addEventListener("click", confirmNewSession);
+      document.getElementById("newSessionFromResultBtn").addEventListener("click", () => prepareNewSession(true));
+
+      document.getElementById("adminMenuBtn").addEventListener("click", openAdminMenu);
+      document.getElementById("refreshAdminBtn").addEventListener("click", renderAdminRecordsTable);
+      document.getElementById("closeAdminBtn").addEventListener("click", closeAdminPanelView);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportResultsToCsv);
+      document.getElementById("clearRecordsBtn").addEventListener("click", clearAllStoredResults);
+
+      document.getElementById("finishTopBtn").addEventListener("click", handleFinishQuiz);
+      document.getElementById("finishSideBtn").addEventListener("click", handleFinishQuiz);
+
+      document.querySelectorAll(".filter-review-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeReviewFilter = btn.dataset.filter;
+          renderReviewList();
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+        if (document.getElementById("quizWorkspace").classList.contains("hidden")) return;
+
+        if (e.key === "ArrowLeft" && currentIndex > 0) {
+          currentIndex -= 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        } else if (e.key === "ArrowRight" && currentIndex < shuffledQuestions.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+          renderQuestionNavGrid();
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      prepareNewSession(false);
+    });
+  </script>
+</body>
+</html>
